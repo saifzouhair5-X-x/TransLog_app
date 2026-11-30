@@ -1,4 +1,4 @@
-import { Banknote, Check, Circle, CircleDot, HandCoins, MapPin, Truck, X } from 'lucide-react';
+import { Banknote, Check, Lock, Circle, CircleDot, HandCoins, MapPin, Truck, X } from 'lucide-react';
 import { useState } from 'react';
 import { Button } from '@/components/Button';
 import { Card } from '@/components/Card';
@@ -41,7 +41,6 @@ export function MissionDetailScreen({ mission, updateMission, goTo, back, addAle
     notify('Contre-proposition envoyée');
   };
 
-  const totalFrais = mission.expenses.reduce((sum, e) => sum + e.amount, 0);
   const cout = tripCost(mission);
 
   return (
@@ -106,18 +105,17 @@ export function MissionDetailScreen({ mission, updateMission, goTo, back, addAle
       ) : (
         <Card className="space-y-2">
           <p className="flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.06em] text-slate-500">
-            <Banknote size={16} />
-            Frais remboursables
+            <Lock size={16} />
+            Prix de la mission
           </p>
-          <p className="text-[30px] font-semibold leading-tight tracking-[-0.03em] tabular-nums text-night">{formatMAD(totalFrais)}</p>
-          {mission.expenses.length > 0 && (
-            <p className="text-sm text-slate-500">{mission.expenses.map((e) => `${e.label} ${formatMAD(e.amount)}`).join(' · ')}</p>
-          )}
-          <p className="text-[13px] text-slate-500">Le prix de la mission est géré par votre transporteur.</p>
+          <p className="text-[15px] font-semibold text-night">Non affiché pour le chauffeur salarié</p>
+          <p className="text-[13px] leading-relaxed text-slate-500">
+            Le prix est négocié entre votre transporteur et son client. Vos frais de route (péage, carburant) sont remboursés sur justificatif.
+          </p>
         </Card>
       )}
 
-      {cout && (
+      {isIndependant && cout && (
         <Card className="divide-y divide-line p-0">
           <div className="flex items-center justify-between gap-2 p-4">
             <p className="text-[12px] font-semibold uppercase tracking-[0.06em] text-slate-500">Coût réel du trajet</p>
@@ -132,12 +130,13 @@ export function MissionDetailScreen({ mission, updateMission, goTo, back, addAle
           <InfoRow label={mission.type === 'internationale' ? 'Péages Maroc (ADM)' : 'Péages autoroute'} value={formatMAD(cout.peage)} />
           {cout.traversee > 0 && <InfoRow label="Traversée Tanger Med – Algésiras" value={formatMAD(cout.traversee)} />}
           <InfoRow label="Total des coûts" value={formatMAD(cout.total)} />
-          {isIndependant && <InfoRow label="Marge avant salaire et entretien" value={formatMAD(mission.prix - cout.total)} />}
+          <InfoRow label="Marge avant salaire et entretien" value={formatMAD(mission.prix - cout.total)} />
           <p className="p-4 text-[12px] leading-relaxed text-slate-500">{SOURCE_COUTS}</p>
         </Card>
       )}
 
       <Card className="divide-y divide-line p-0">
+        {cout && <InfoRow label="Distance" value={`${formatNumber(cout.distanceKm)} km`} />}
         <InfoRow label="Départ prévu" value={mission.departPrevu} />
         <InfoRow label="Arrivée prévue" value={lastStop.arriveePrevue} />
         <InfoRow label="Délai" value={mission.delai} />
