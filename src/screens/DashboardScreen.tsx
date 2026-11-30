@@ -5,7 +5,6 @@ import {
   CircleCheck,
   Clock3,
   PackageX,
-  Receipt,
   Route,
   TrendingDown,
   XCircle,
@@ -56,9 +55,6 @@ export function DashboardScreen({ missions, driver, unread, goTo }: DashboardScr
   const chiffreAffaires = missions
     .filter((m) => m.statut === 'cloturee')
     .reduce((sum, m) => sum + (isIndependant ? m.prix : 0) + (isIndependant ? 0 : 0), 0);
-  const totalFraisRemboursables = missions
-    .filter((m) => m.statut === 'cloturee')
-    .reduce((sum, m) => sum + m.expenses.reduce((s, e) => s + e.amount, 0), 0);
 
   return (
     <ScreenShell
@@ -106,17 +102,6 @@ export function DashboardScreen({ missions, driver, unread, goTo }: DashboardScr
           </div>
           <p className="text-[32px] font-semibold leading-tight tracking-[-0.03em] tabular-nums text-white">{formatMAD(chiffreAffaires)}</p>
           <p className="text-sm text-slate-400">{effectuees} mission(s) livrée(s) ce mois</p>
-        </Card>
-      )}
-
-      {!isIndependant && (
-        <Card className="space-y-1">
-          <div className="flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.06em] text-slate-500">
-            <Receipt size={16} />
-            Frais remboursables (mois)
-          </div>
-          <p className="text-[24px] font-semibold leading-tight tracking-[-0.03em] tabular-nums">{formatMAD(totalFraisRemboursables)}</p>
-          <p className="text-sm text-slate-500">Péage, carburant — missions livrées</p>
         </Card>
       )}
 
